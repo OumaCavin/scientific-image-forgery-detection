@@ -895,3 +895,9 @@
 # uploads/
 # downloads/
 
+
+# Vite copies frontend/public into the build output, so these static assets
+# must stay tracked. The blanket **/public rule above is meant for framework
+# build caches, not for the Vite public directory.
+!frontend/public/
+!frontend/public/**
