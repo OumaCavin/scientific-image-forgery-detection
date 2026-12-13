@@ -11,75 +11,75 @@ import {
   ExternalLink,
   CheckCircle,
   Layers,
-  Clock,
-  FileImage,
-  TrendingUp
+  FileImage
 } from 'lucide-react';
 
 const features = [
   {
     icon: Brain,
-    title: 'Advanced AI Detection',
-    description: 'State-of-the-art CNN architecture optimized for biomedical image forgery detection',
+    title: 'Deep Copy-Move Detection',
+    description:
+      'Deep learning models tuned for duplicated regions in biomedical research imagery',
     gradient: 'from-violet-500 to-purple-600',
   },
   {
     icon: Zap,
-    title: 'Real-time Analysis',
-    description: 'Process images instantly with our optimized inference engine and cloud infrastructure',
+    title: 'Single and Batch Analysis',
+    description: 'Drag in one image or up to ten at a time, with progress feedback for every file',
     gradient: 'from-amber-500 to-orange-600',
   },
   {
     icon: Target,
-    title: 'High Accuracy',
-    description: 'Achieves 96.7% accuracy with 0.94 F1-score for forgery detection',
+    title: 'Pixel-Level Localisation',
+    description: 'Returns region masks rather than a single label, so every duplicated area is surfaced',
     gradient: 'from-emerald-500 to-teal-600',
   },
   {
     icon: Shield,
-    title: 'Copy-Move Detection',
-    description: 'Specialized in identifying duplicated regions within scientific images',
+    title: 'Competition-Ready Masks',
+    description: 'Exports run-length encoded masks and authentic labels in the official submission format',
     gradient: 'from-blue-500 to-cyan-600',
   },
 ];
 
 const stats = [
-  { 
-    icon: TrendingUp, 
-    label: 'Accuracy', 
-    value: '96.7%',
-    description: 'Detection precision',
-    color: 'text-emerald-500'
+  {
+    icon: Target,
+    label: 'Scoring Metric',
+    value: 'F1',
+    description: 'A variant of the F1 score',
+    color: 'text-emerald-500',
   },
-  { 
-    icon: Target, 
-    label: 'F1-Score', 
-    value: '0.94',
-    description: 'Balanced performance',
-    color: 'text-blue-500'
+  {
+    icon: Award,
+    label: 'Prize Pool',
+    value: '$55K',
+    description: 'Total competition prizes',
+    color: 'text-blue-500',
   },
-  { 
-    icon: Clock, 
-    label: 'Processing Time', 
-    value: '~2.3s',
-    description: 'Average analysis duration',
-    color: 'text-amber-500'
+  {
+    icon: FileImage,
+    label: 'Phase One Test Set',
+    value: '~1,100',
+    description: 'Public leaderboard images',
+    color: 'text-amber-500',
   },
-  { 
-    icon: FileImage, 
-    label: 'Supported Formats', 
-    value: '5+',
-    description: 'Image file types',
-    color: 'text-purple-500'
+  {
+    icon: Layers,
+    label: 'Competition Phases',
+    value: '2',
+    description: 'Training, then forecasting',
+    color: 'text-purple-500',
   },
 ];
 
 const competitionHighlights = [
   'Identify duplicated regions in biomedical research images',
-  'Compete for $55,000 prize pool',
-  'Two-phase competition: Training and Forecasting',
-  'Support for multiple duplication detection',
-  'Run-length encoded mask submissions',
+  'A $55,000 prize pool across five ranked places',
+  'Two phases: a training phase, then a forecasting phase',
+  'Supports multiple duplicated regions per image',
+  'Run-length encoded masks, or the label authentic',
+  'Scored on a variant of the F1 score',
 ];
 
 const processSteps = [
@@ -159,7 +159,7 @@ export const HomePage: React.FC = () => {
                 transition={{ duration: 0.8, delay: 0.4 }}
                 className="text-xl md:text-2xl text-slate-300 leading-relaxed max-w-xl"
               >
-                Advanced AI-powered system for detecting copy-move forgeries in biomedical research images with state-of-the-art accuracy.
+                An open system for detecting copy-move forgeries in biomedical research images, with pixel-level localisation and competition-format mask export.
               </motion.p>
 
               {/* CTA Buttons */}
@@ -171,7 +171,7 @@ export const HomePage: React.FC = () => {
               >
                 <Link
                   to="/analyze"
-                  className="group inline-flex items-center justify-center gap-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-8 py-4.5 rounded-xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5"
+                  className="group inline-flex items-center justify-center gap-3 bg-gradient-to-r from-blue-600 to-cyan-600 text-white px-8 py-4 rounded-xl font-semibold hover:from-blue-700 hover:to-cyan-700 transition-all duration-300 shadow-2xl shadow-blue-500/25 hover:shadow-blue-500/40 hover:-translate-y-0.5"
                 >
                   <Upload className="w-5 h-5" />
                   <span>Start Analysis</span>
@@ -184,7 +184,7 @@ export const HomePage: React.FC = () => {
                   href="https://www.kaggle.com/competitions/recodai-luc-scientific-image-forgery-detection"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4.5 rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 hover:-translate-y-0.5"
+                  className="group inline-flex items-center justify-center gap-3 bg-white/10 backdrop-blur-md border border-white/20 text-white px-8 py-4 rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 hover:-translate-y-0.5"
                 >
                   <ExternalLink className="w-5 h-5" />
                   <span>View Competition</span>
@@ -230,7 +230,7 @@ export const HomePage: React.FC = () => {
                         </div>
                         <div>
                           <div className="text-white font-semibold">AI Analysis Engine</div>
-                          <div className="text-xs text-slate-400">Real-time detection</div>
+                          <div className="text-xs text-slate-400">Illustrative preview</div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-500/20 border border-emerald-500/30 rounded-full">
@@ -262,12 +262,12 @@ export const HomePage: React.FC = () => {
                         <div className="text-xs text-slate-400 mt-1">Duplicates Found</div>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
-                        <div className="text-2xl font-bold text-cyan-400">96.7%</div>
-                        <div className="text-xs text-slate-400 mt-1">Confidence</div>
+                        <div className="text-2xl font-bold text-cyan-400">RLE</div>
+                        <div className="text-xs text-slate-400 mt-1">Mask Export</div>
                       </div>
                       <div className="bg-white/5 rounded-xl p-4 text-center border border-white/10">
-                        <div className="text-2xl font-bold text-amber-400">2.3s</div>
-                        <div className="text-xs text-slate-400 mt-1">Processing</div>
+                        <div className="text-2xl font-bold text-amber-400">Pixel</div>
+                        <div className="text-xs text-slate-400 mt-1">Localisation</div>
                       </div>
                     </div>
 
@@ -419,10 +419,10 @@ export const HomePage: React.FC = () => {
             className="text-center mb-16"
           >
             <h2 className="text-4xl md:text-5xl font-bold text-white mb-4">
-              Performance Metrics
+              Challenge Facts
             </h2>
             <p className="text-xl text-slate-400 max-w-2xl mx-auto">
-              Industry-leading results in scientific image forgery detection
+              Verified facts about the challenge this system is built to solve
             </p>
           </motion.div>
 
@@ -543,21 +543,21 @@ export const HomePage: React.FC = () => {
                     <Award className="w-10 h-10 text-white" />
                   </div>
                   <h3 className="text-2xl font-bold text-white mb-2">
-                    Win Big
+                    Open Challenge
                   </h3>
                   <p className="text-slate-400">
-                    Competing for recognition and substantial prizes
+                    Pixel-level scoring across a two-phase evaluation
                   </p>
                 </div>
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-5 text-center hover:bg-white/10 transition-colors">
-                    <div className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent mb-1">1,100+</div>
-                    <div className="text-sm text-slate-400">Test Images</div>
+                    <div className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent mb-1">~1,100</div>
+                    <div className="text-sm text-slate-400">Phase One Test Images</div>
                   </div>
                   <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-5 text-center hover:bg-white/10 transition-colors">
-                    <div className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-1">2x</div>
-                    <div className="text-sm text-slate-400">Test Set Growth</div>
+                    <div className="text-3xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent mb-1">Phase 2</div>
+                    <div className="text-sm text-slate-400">Private Test Set</div>
                   </div>
                   <div className="bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-5 text-center hover:bg-white/10 transition-colors">
                     <div className="text-3xl font-bold bg-gradient-to-r from-emerald-400 to-teal-400 bg-clip-text text-transparent mb-1">2</div>
@@ -594,7 +594,7 @@ export const HomePage: React.FC = () => {
               Ready to Detect Image Forgery?
             </h2>
             <p className="text-xl md:text-2xl text-blue-100 mb-10 max-w-2xl mx-auto">
-              Upload your biomedical research images and let our AI system detect potential copy-move forgeries with state-of-the-art accuracy.
+              Upload your biomedical research images and get back a region map of every duplicated area, ready to export in the competition format.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

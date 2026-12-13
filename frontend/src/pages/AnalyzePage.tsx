@@ -10,11 +10,13 @@ import {
   Loader2,
   Download,
   Eye,
-  Zap
+  Zap,
+  FileSpreadsheet
 } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
-import { apiClient } from '../utils/apiClient';
+import { apiClient, describeApiError } from '../utils/apiClient';
+import { useApiStatus } from '../hooks/useApiStatus';
 
 interface AnalysisResult {
   case_id: string;
@@ -50,6 +52,8 @@ export const AnalyzePage: React.FC = () => {
   const [analysisMode, setAnalysisMode] = useState<'single' | 'batch'>('single');
   const [results, setResults] = useState<AnalysisResult[] | BatchResult | null>(null);
   const [showResults, setShowResults] = useState(false);
+  const apiStatus = useApiStatus();
+  const serviceUnavailable = apiStatus === 'unconfigured' || apiStatus === 'offline';
 
   const analyzeMutation = useMutation({
     mutationFn: async (files: File[]) => {
@@ -85,8 +89,8 @@ export const AnalyzePage: React.FC = () => {
       const count = 'batch_id' in data ? data.processed_images : 1;
       toast.success(`Analysis complete! Processed ${count} image${count > 1 ? 's' : ''}.`);
     },
-    onError: (error: any) => {
-      toast.error(error.response?.data?.detail || 'Analysis failed. Please try again.');
+    onError: (error: unknown) => {
+      toast.error(describeApiError(error));
     },
   });
 
@@ -156,6 +160,41 @@ export const AnalyzePage: React.FC = () => {
     toast.success('Results downloaded successfully!');
   };
 
+  /**
+   * Exports the competition submission format: one row per case, with either
+   * the run-length encoded mask or the label authentic.
+   */
+  const downloadSubmissionCsv = () => {
+    if (!results) return;
+
+    const rows =
+      'batch_id' in results
+        ? results.results
+        : Array.isArray(results)
+          ? results
+          : [results];
+
+    const escapeCsv = (value: string) => '"' + value.replace(/"/g, '""') + '"';
+    const lines = ['case_id,annotation'];
+
+    for (const row of rows) {
+      const annotation = row.result === 'authentic' ? 'authentic' : row.mask;
+      lines.push(`${row.case_id},${escapeCsv(annotation ?? '')}`);
+    }
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'submission.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast.success('Submission CSV downloaded.');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 py-8">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -165,10 +204,32 @@ export const AnalyzePage: React.FC = () => {
             Image Forgery Analysis
           </h1>
           <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Upload your biomedical research images to detect potential copy-move forgeries 
-            using our advanced AI-powered detection system.
+            Upload your biomedical research images to detect potential copy-move forgeries,
+            then review every duplicated region the model localises.
           </p>
         </div>
+
+        {serviceUnavailable && (
+          <div
+            className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 flex items-start gap-4"
+            role="status"
+            aria-live="polite"
+          >
+            <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-sm text-amber-900">
+              <p className="font-semibold mb-1">
+                {apiStatus === 'unconfigured'
+                  ? 'Analysis backend not configured'
+                  : 'Analysis backend is unreachable'}
+              </p>
+              <p className="leading-relaxed">
+                {apiStatus === 'unconfigured'
+                  ? 'This deployment has no VITE_API_URL set, so images cannot be analysed yet. Everything else on this page still works, and uploads will connect automatically once a backend URL is configured.'
+                  : 'The configured analysis backend did not answer the health check. Uploads will retry the request, but no results will be returned until the service responds.'}
+              </p>
+            </div>
+          </div>
+        )}
 
         {/* Analysis Mode Toggle */}
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-8">
@@ -210,6 +271,8 @@ export const AnalyzePage: React.FC = () => {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 mb-8">
           <div
             {...getRootProps()}
+            role="button"
+            aria-label="Upload biomedical images for analysis"
             className={`
               border-2 border-dashed rounded-xl p-12 text-center cursor-pointer transition-all duration-200
               ${isDragActive 
@@ -297,6 +360,7 @@ export const AnalyzePage: React.FC = () => {
                   </div>
                   <button
                     onClick={() => removeFile(index)}
+                    aria-label={`Remove ${file.name}`}
                     className="p-2 text-slate-400 hover:text-red-500 transition-colors"
                   >
                     <X className="w-5 h-5" />
@@ -312,7 +376,7 @@ export const AnalyzePage: React.FC = () => {
           <div className="text-center mb-8">
             <button
               onClick={startAnalysis}
-              disabled={analyzeMutation.isPending}
+              disabled={analyzeMutation.isPending || serviceUnavailable}
               className="inline-flex items-center space-x-3 bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 shadow-lg hover:shadow-xl"
             >
               {analyzeMutation.isPending ? (
@@ -332,6 +396,11 @@ export const AnalyzePage: React.FC = () => {
                 </>
               )}
             </button>
+            {analyzeMutation.isPending && (
+              <p className="mt-3 text-sm text-slate-500" role="status" aria-live="polite">
+                Running the detection model. This takes a few seconds per image.
+              </p>
+            )}
           </div>
         )}
 
@@ -348,13 +417,22 @@ export const AnalyzePage: React.FC = () => {
                 <h3 className="text-2xl font-bold text-slate-900">
                   Analysis Results
                 </h3>
-                <button
-                  onClick={downloadResults}
-                  className="inline-flex items-center space-x-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 transition-colors"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Download</span>
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    onClick={downloadSubmissionCsv}
+                    className="inline-flex items-center space-x-2 bg-blue-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors"
+                  >
+                    <FileSpreadsheet className="w-4 h-4" aria-hidden="true" />
+                    <span>Submission CSV</span>
+                  </button>
+                  <button
+                    onClick={downloadResults}
+                    className="inline-flex items-center space-x-2 bg-slate-100 text-slate-700 px-4 py-2 rounded-lg font-medium hover:bg-slate-200 transition-colors"
+                  >
+                    <Download className="w-4 h-4" aria-hidden="true" />
+                    <span>JSON</span>
+                  </button>
+                </div>
               </div>
 
               {'batch_id' in results ? (
